@@ -21,10 +21,10 @@ Two places a profile can live:
 `tools/lib/pdf_layout.py` looks for the sibling file first, then for
 `tools/pdf_profiles/<book id>.json`, then for `tools/pdf_profiles/<slug>.json`.
 
-Draft one from the PDF:
+Draft one from the PDF, next to the PDF it describes:
 
 ```bash
-.venv/bin/python tools/pdf_profile.py books/My-Novel.pdf > tools/pdf_profiles/my-novel.json
+.venv/bin/python tools/pdf_profile.py books/My-Novel.pdf > "books/My-Novel.profile.json"
 ```
 
 The shared, book-independent part of the pipeline lives elsewhere:

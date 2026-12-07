@@ -213,18 +213,19 @@ Some facts cannot be read from the page: which pages belong to which chapter, wh
 
 ```text
 tools/pdf_font_maps.json        # character repairs per font (shared by all books)
-tools/pdf_profiles/<slug>.json  # the facts of one book
+tools/lib/pdf_layout.py         # the layout rules (shared by all books)
 tools/pdf_profile.py            # drafts a profile from a PDF
+<name>.profile.json             # the facts of one book (local, next to the PDF)
 ```
 
 The profile is found by the PDF's file name: `<name>.profile.json` next to the PDF, or `tools/pdf_profiles/<slug>.json` where the slug is the file name without extension. It can set the book title, authors, year and language; the page range, body size and heading size of each chapter; per-page overrides (drop a line, keep it as its own paragraph, force it to be a footnote); the preferred spelling of small-capital words; and text replacements for typos the publisher left in.
 
 A profile quotes its book, so it belongs to the machine that owns the book, not to the project: profiles are ignored by git and belong next to the source PDF in `books/<book>/source/`. Keep the reusable half in the project — `tools/pdf_font_maps.json` (a repair table per font) and `tools/lib/pdf_layout.py` (the layout rules) — and let the per-book JSON stay local.
 
-Start a new profile from a draft:
+Start a new profile from a draft, written next to the PDF it describes:
 
 ```bash
-.venv/bin/python tools/pdf_profile.py books/My-Novel.pdf > tools/pdf_profiles/my-novel.json
+.venv/bin/python tools/pdf_profile.py books/My-Novel.pdf > "books/My-Novel.profile.json"
 ```
 
 The draft lists the chapter starts, the type sizes and the small-capital spellings it found, plus every character that a font map does not cover. Correct the chapter titles and page ranges, then convert.
