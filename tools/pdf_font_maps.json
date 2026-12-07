@@ -1,0 +1,47 @@
+{
+  "_comment": "Character repairs for PDF fonts whose encoding is broken. The table belongs to the font, not to the book: a subsetted Type1/CFF face without ToUnicode makes the reader fall back to the Macintosh character set, so transliteration letters come out as unrelated punctuation. Keys are font names as PyMuPDF reports them (the 'ABCDEF+' subset prefix is ignored). The key '*' applies to every font.",
+  "*": {
+    "“": "\"",
+    "”": "\"",
+    "‘": "'",
+    "’": "'",
+    "…": "…",
+    "•": "•",
+    "ﬁ": "fi",
+    "ﬂ": "fl"
+  },
+  "SabondiacriticRoman": {
+    "Ï": "ī",
+    "‰": "ū",
+    "¥": "ā",
+    "¢": "ʿ",
+    "¤": "Ḥ",
+    "^": "ḥ",
+    "·": "ẓ",
+    "ß": "Ṣ",
+    "~": "ṭ"
+  },
+  "SabondiacriticItalic": {
+    "¥": "ā",
+    "¢": "ʿ",
+    "^": "ḥ",
+    "|": "ṣ",
+    ">": "ṭ",
+    "·": "ẓ",
+    "Ï": "ī",
+    "ß": "Ṣ",
+    "¤": "Ḥ"
+  },
+  "SabondiexPlain": {
+    "¬": "ī",
+    "ƒ": "ū"
+  },
+  "BembospecialxPlain": {
+    "Ï": "ī",
+    "‰": "ū"
+  },
+  "SabondiacriticBold": {
+    "Ï": "ī",
+    "‰": "ū"
+  }
+}

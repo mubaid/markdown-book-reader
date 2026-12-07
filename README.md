@@ -205,6 +205,44 @@ cover: cover.jpg
 
 `title` is used per chapter in a folder book. For a single file, `book_title` (or `title`) overrides the heading-derived title. A byline like `Title - By Author` is split automatically when no front matter is present.
 
+### PDF books
+
+A PDF is a page layout, not a stream of paragraphs. The converter reads the layout signals: the left margin tells body text from indented quotations and hanging-indent reference lists, the font size separates body text from footnotes, headings and drop caps, the vertical position separates running heads from footnotes at the foot of the page, and repeated lines across pages are dropped as running heads and folios. Words broken across lines are joined, footnote markers are moved into a `## Notes` section, and small capitals are repaired.
+
+Some facts cannot be read from the page: which pages belong to which chapter, which lines are bylines, how a small-capital abbreviation is spelled, or the fact that a font has a broken encoding. Those live in an optional profile, so a book needs a short JSON file instead of a custom script:
+
+```text
+tools/pdf_font_maps.json        # character repairs per font (shared by all books)
+tools/pdf_profiles/<slug>.json  # the facts of one book
+tools/pdf_profile.py            # drafts a profile from a PDF
+```
+
+The profile is found by the PDF's file name: `<name>.profile.json` next to the PDF, or `tools/pdf_profiles/<slug>.json` where the slug is the file name without extension. It can set the book title, authors, year and language; the page range, body size and heading size of each chapter; per-page overrides (drop a line, keep it as its own paragraph, force it to be a footnote); the preferred spelling of small-capital words; and text replacements for typos the publisher left in.
+
+Start a new profile from a draft:
+
+```bash
+.venv/bin/python tools/pdf_profile.py books/My-Novel.pdf > tools/pdf_profiles/my-novel.json
+```
+
+The draft lists the chapter starts, the type sizes and the small-capital spellings it found, plus every character that a font map does not cover. Correct the chapter titles and page ranges, then convert.
+
+```json
+{
+  "title": "My Book",
+  "authors": ["Author Name"],
+  "year": 2013,
+  "language": "en",
+  "small_caps_fonts": ["SomeSmallCapsFont"],
+  "small_cap_words": { "r e f e r e n c e s": "References" },
+  "chapters": [
+    { "title": "Foreword", "pages": [4, 5], "body": 13.0, "heading_min": 15.0 }
+  ]
+}
+```
+
+A PDF without a profile still converts — it simply gets fewer chapters and no repair for broken fonts.
+
 ### Hand-editing
 
 Everything in `library/` is plain files, so you can fix anything the converters get wrong:
@@ -250,7 +288,7 @@ Progress is per-browser and per-device — it does not sync between your phone a
 - PDF extraction is text-first: equations and complex tables come out as plain text. Scanned PDFs need OCR before conversion.
 - PDF images are not extracted (EPUB and Markdown images are).
 - Two-column PDFs use a left-then-right reading-order heuristic; unusual layouts may need hand-editing.
-- PDF chapter boundaries rely on the PDF's table of contents first, then font-size/heading detection.
+- PDF chapter boundaries come from a profile when one exists, then the PDF's table of contents, then font-size/heading detection. A book whose layout the heuristics cannot read needs a profile (see [PDF books](#pdf-books)); nothing else.
 - Markdown splitting needs consistent ATX headings (`#`, `##`) outside code fences.
 - Markdown front matter is a simple `key: value` parser, not full YAML.
 - Offline caching (service worker) only registers in a secure context: HTTPS or `localhost`. Browsers refuse service workers on plain `http://` LAN IPs, so phone offline reading needs a reverse proxy with TLS (or a tunnel) in front of the server.
