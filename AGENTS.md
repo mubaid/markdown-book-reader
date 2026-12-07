@@ -26,7 +26,7 @@ npm run serve               # http://localhost:9876 + LAN URL
 - `tools/convert` — Node CLI dispatcher; calls `tools/convert_epub.py`, `convert_pdf.py`, or `convert_md.py` with `--out/--id/--source-file`. Shared Python helpers live in `tools/lib/common.py`.
 - `tools/lib/pdf_layout.py` — layout engine for PDFs: line extraction, margin/size/position classification, hyphen repair, note and quote assembly. `tools/convert_pdf.py` is a thin wrapper around it.
 - `tools/pdf_font_maps.json` — per-font character repairs for fonts with a broken encoding. The table belongs to the font, not the book; the `"*"` entry applies to every font.
-- `tools/pdf_profiles/<slug>.json` — optional per-book PDF facts (chapter page ranges, body/heading sizes, per-page overrides, small-capital spelling, text replacements). Found by `<name>.profile.json` beside the PDF or by the file-name slug.
+- `tools/pdf_profiles/<slug>.json` — optional per-book PDF facts (chapter page ranges, body/heading sizes, per-page overrides, small-capital spelling, text replacements). Found by `<name>.profile.json` beside the PDF or by the file-name slug. A profile quotes its book, so profiles are gitignored and belong next to the source PDF in `books/<book>/source/`; only the generic engine and the per-font map are committed.
 - `tools/pdf_profile.py` — drafts a profile from a PDF (chapter starts, type sizes, small-capital spellings, uncovered characters) so a new book starts from JSON, not from a script.
 - `assets/app.js` — catalog + reader core; exposes `window.MBR` (`blocks`, `normalize`, `fnv1a`, `currentTopBlock`, `goToAnchor`, ids). `settings.js` also exposes `window.MBRPanel` / `window.MBRSettingsSync`; `annotations.js` exposes `window.MBRToast`.
 - Reader-only scripts load in a fixed order: `settings.js`, `app.js`, `annotations.js`, `search.js`, `tts.js`. Catalog/author pages load only `settings.js` + `app.js`.
@@ -50,7 +50,8 @@ npm run serve               # http://localhost:9876 + LAN URL
 
 - `npm run convert` is idempotent: an existing `library/<id>/book.json` is skipped. `--force` replaces converter output and destroys hand edits; avoid it on edited books.
 - Book id = slug of source filename/folder; a short hash suffix avoids collisions with a different source. A folder with 2+ direct `.md` files is one book; a loose `.md` is one book split on headings.
-- PDF conversion is profile-driven: `tools/lib/pdf_layout.py` holds the generic layout rules, `tools/pdf_font_maps.json` the per-font character repairs, and `tools/pdf_profiles/<slug>.json` the per-book facts. Add a profile instead of writing a per-book script; keep the profile schema in `DEFAULT_PROFILE` (`tools/lib/pdf_layout.py`) in sync with the profile JSON.
+- PDF conversion is profile-driven: `tools/lib/pdf_layout.py` holds the generic layout rules, `tools/pdf_font_maps.json` the per-font character repairs, and a per-book profile the facts of one book. Add a profile instead of writing a per-book script; keep the profile schema in `DEFAULT_PROFILE` (`tools/lib/pdf_layout.py`) in sync with the profile JSON.
+- Profiles quote the book (chapter titles, small-capital spellings, corrected typos), so they are gitignored and live next to the source PDF in `books/<book>/source/`. Commit the engine and the font map; commit no per-book profile.
 - A folder with 2+ direct `.md` files is one book and other files inside it are ignored, so keep a source PDF in `books/<book>/source/` to avoid a second shelf entry for the same book.
 - `book.json` is hand-editable and re-read per request. Optional `titleTransliterated`, `titleEnglish`, and `authorsTransliterated` fields feed shelf search/author links.
 - Converter flags: `--force`, `--no-images`, `--no-cover`.
@@ -65,6 +66,7 @@ npm run serve               # http://localhost:9876 + LAN URL
 ## Don't commit
 
 - `books/*` and `library/*` — gitignored; copyrighted book files and generated output.
+- `tools/pdf_profiles/*.json` — gitignored; per-book profiles quote the book.
 - `IMPLEMENTATION-PLAN.md` — untracked local planning doc; the file itself says not to commit it.
 - `node_modules/`, `.venv/`, `__pycache__/`.
 

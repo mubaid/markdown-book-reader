@@ -1,3 +1,7 @@
+# Per-book PDF profiles hold chapter titles and the publisher's own spelling
+# of words from that book, so they stay on the machine that owns the book.
+tools/pdf_profiles/*.json
+
 node_modules/
 .venv/
 library/*

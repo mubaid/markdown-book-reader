@@ -219,6 +219,8 @@ tools/pdf_profile.py            # drafts a profile from a PDF
 
 The profile is found by the PDF's file name: `<name>.profile.json` next to the PDF, or `tools/pdf_profiles/<slug>.json` where the slug is the file name without extension. It can set the book title, authors, year and language; the page range, body size and heading size of each chapter; per-page overrides (drop a line, keep it as its own paragraph, force it to be a footnote); the preferred spelling of small-capital words; and text replacements for typos the publisher left in.
 
+A profile quotes its book, so it belongs to the machine that owns the book, not to the project: profiles are ignored by git and belong next to the source PDF in `books/<book>/source/`. Keep the reusable half in the project — `tools/pdf_font_maps.json` (a repair table per font) and `tools/lib/pdf_layout.py` (the layout rules) — and let the per-book JSON stay local.
+
 Start a new profile from a draft:
 
 ```bash
